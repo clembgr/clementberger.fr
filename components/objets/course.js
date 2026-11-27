@@ -49,7 +49,7 @@ export default function Course() {
           height: '100%',
         }}>
           <img
-            src="/images/objets/course.png"
+            src="/images/objets/course.webp"
             alt="Clément Berger en pleine course"
             style={{
               height: '100%',

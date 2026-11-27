@@ -32,3 +32,11 @@ html {
 * {
   touch-action: inherit;
 }
+
+/* Les éléments internes d'un SVG ne sont pas concernés par touch-action
+   (seul le <svg> lui-même l'est) : on leur retire le « inherit ».
+   Sans cette règle, chaque image animée de la chambre obligeait le navigateur
+   à recalculer les styles de centaines de tracés. Comportement tactile identique. */
+svg * {
+  touch-action: auto;
+}

@@ -23,7 +23,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `miroir`,
         label: `Ma personnalité`,
-        svgId: `/images/objets/miroir.png`,
+        svgId: `/images/objets/miroir.webp`,
         summary: `Curieux, motivé et créatif, je m'investis énormément dans ce qui me plaît et n'hésite jamais à sortir de l'ordinaire.`,
         details: [
           {titre: `Vous ratez 100 % des tirs que vous ne tentez pas. » Wayne Gretzky`, texte: `Cette citation résume bien ma philosophie de vie. Je suis quelqu'un de curieux et qui aime essayer de nouvelles choses. Je n'ai pas peur de me lancer, même si je ne maîtrise pas encore tout parfaitement. Je traduis cela par mes centres d'intérêt et mes projets informatiques.`},
@@ -41,7 +41,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `journal`,
         label: `Valeurs & qualités`,
-        svgId: `/images/objets/journal.png`,
+        svgId: `/images/objets/journal.webp`,
         summary: `Persévérant, résilient, créatif et pondéré : quatre qualités qui me définissent relativement bien.`,
         details: [
           {titre: `Persévérant`, texte: `Je veux toujours que mon travail soit parfait, quitte à m'y investir plus que nécessaire. J'espère toujours produire un travail de qualité peu importe mon niveau de motivation`},
@@ -55,7 +55,7 @@ export const PORTFOLIO_CATEGORIES = [
             {
         id: `fenetre`,
         label: `Perspectives d'avenir`,
-        svgId: `/images/objets/fenetre.png`,
+        svgId: `/images/objets/fenetre.webp`,
         summary: `BUT Informatique en cours, puis Master ou école d'ingénieur, avec l'ambition d'encadrer une équipe technique.`,
         details: [
           {titre: `Consolidation`, texte: `Fin du BUT Informatique. Je consolide mes bases en développement informatiques pour ressortir avec un bac+3 solide.`},
@@ -74,7 +74,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `recul`,
         label: `Réflexion et prise de recul`,
-        svgId: `/images/objets/recul.png`,
+        svgId: `/images/objets/recul.webp`,
         summary: `Ce que j'ai appris de mes expériences passées et comment cela influence ma vision de l'avenir, tant professionnel que personnel.`,
         details: [
           {titre: `Posture professionnelle adoptée`, texte: `Je suis jeune, je n'ai pas tant d'expérience que ça, mais je pense que le stage effectué à EDF m'a réellement permis d'adopter la bonne posture face au monde professionnel, que ce soit en termes de communication, de travail en équipe ou encore de gestion de projet. J'ai pu clairement comprendre ce que l'on attendait de moi, ce qui m'a permis de me préparer au mieux pour mes futures expériences professionnelles.`},
@@ -119,7 +119,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `edf`,
         label: `Stage développeur SI`,
-        svgId: `/images/experience/cnpe.png`,
+        svgId: `/images/experience/cnpe.webp`,
         summary: `8 semaines à EDF Centrale de Penly — maintenance d'une application de gestion d'accès aux locaux.`,
         details: [
           { titre: `Le contexte`, texte: `On ne peut naturellement pas entrer dans n'importe quel local dans une centrale nucléaire, il faut pour cela faire une demande d'accès sur une certaine application interne. Or, à mon arrivée, cette application rencontrait plusieurs bugs et problèmes d'ergonomie, ce qui rendait son utilisation délicate, voire quasi impossible. Elle a donc été mise en arrêt avant mon arrivée.` },
@@ -149,7 +149,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `earl`,
         label: `Ouvrier agricole saisonnier`,
-        svgId: `/images/experience/champ.png`,
+        svgId: `/images/experience/champ.webp`,
         summary: `Été 2025 — désherbage manuel de champs de carottes et betteraves à la ferme du Pavé Bio.`,
         details: [
           { titre: `Le concept`, texte: `Le concept est assez original : Nous étions 9, allongés derrière un tracteur qui suivait les lignes de champs, et nous avions pour unique objectif de désherber les cultures de carottes/betteraves. Le tracteur ne s'arrêtait pas, nous devions donc parfois sélectionner les mauvaises herbes et les retirer promptement plutôt que d'en retirer davantage mais en laissant les racines.` },
@@ -164,7 +164,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `boutique-micro`,
         label: `Stage d'observation (3ème)`,
-        svgId: `/images/experience/boutique.png`,
+        svgId: `/images/experience/boutique.webp`,
         summary: `Février 2021 — premier contact avec le monde professionnel dans une boutique informatique.`,
         details: [
           { titre: `La découverte`, texte: `Mon premier contact avec le monde professionnel s'est déroulé dans une boutique de réparation informatique pour mon stage de 3ème. Il m'a permis de découvrir ce qu'est un "petit commerce" dans le domaine de l'informatique.` },
@@ -224,7 +224,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `saxophone`,
         label: `Jouer de la musique`,
-        svgId: `/images/objets/saxophone.png`,
+        svgId: `/images/objets/saxophone.webp`,
         summary: `1 an de trombone, 9 ans de saxophone (alto & ténor) dont 4 ans en harmonie municipale.`,
         details: [
         {
@@ -279,7 +279,7 @@ export const PORTFOLIO_CATEGORIES = [
       {
         id: `raquette-tennis`,
         label: `Le tennis`,
-        svgId: `/images/objets/raquette-tennis.png`,
+        svgId: `/images/objets/raquette-tennis.webp`,
         summary: `Mon premier sport, que j'ai pratiqué pendant 7 ans. J'ai visité Roland-Garros plusieurs fois.`,
         details: [
           {titre: `Mon premier sport`, texte: `L'ayant pratiqué pendant 7 ans, je me suis ensuite tourné vers le tennis de table. Ce sport m'a donné goût aux sports de raquette, bien qu'étant très jeune je n'ai jamais fait de compétition.`},

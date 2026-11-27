@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { getItemById } from '../../data/portfolio';
+import { figerSvgAnimations } from '../../lib/svgAnimations';
 
 export default function PingPong({ isActive }) {
   const DATA = getItemById('raquette-pingpong');
@@ -54,6 +55,13 @@ export default function PingPong({ isActive }) {
       if (playerRef.current) playerRef.current.style.top = `${player.y}%`;
     }
   }, [isActive]);
+
+  // Pendant la partie, les animations de la chambre sont en pause (comme la règle CSS plus bas)
+  useEffect(() => {
+    if (!isPlaying) return;
+    figerSvgAnimations(true);
+    return () => figerSvgAnimations(false);
+  }, [isPlaying]);
 
   useEffect(() => {
     if (!isPlaying) return;

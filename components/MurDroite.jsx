@@ -255,7 +255,7 @@ export default function MurDroite({ onClose, onIframeHover }) {
                 {currentTab.label === 'Expériences' && (
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
                     <img
-                      src="/images/objets/siege.png"
+                      src="/images/objets/siege.webp"
                       alt=""
                       draggable={false}
                       style={{ height: '160px', objectFit: 'contain' }}

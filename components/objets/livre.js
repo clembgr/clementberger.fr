@@ -158,7 +158,7 @@ export default function Livre() {
       >
         {/* Image du livre de fond */}
         <img 
-          src="/images/livre-mur.png" 
+          src="/images/livre-mur.webp" 
           alt="Livre ouvert"
           style={{
             position: 'absolute',

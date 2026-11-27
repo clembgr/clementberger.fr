@@ -124,6 +124,28 @@ function getCoverTransform(dims, vW, vH) {
   return { scale, tx, ty }
 }
 
+// ─── Infobulle ───────────────────────────────────────────────────────────────
+function tooltipStyle({ x, y, isRight }) {
+  return {
+    left: `${isRight ? x - 15 : x + 32}px`,
+    top: `${y - 10}px`,
+    transform: isRight ? 'translateX(-100%)' : 'none',
+  }
+}
+
+// ─── SVG de la chambre ───────────────────────────────────────────────────────
+// Une seule requête partagée entre le préchargement et l'injection dans la page
+// (avant, le fichier de 4 Mo était aussi décodé une fois de plus comme image).
+let chambreSvgPromise = null
+function loadChambreSvgText() {
+  if (!chambreSvgPromise) {
+    chambreSvgPromise = fetch('/images/chambre.svg')
+      .then(r => r.text())
+      .catch(err => { chambreSvgPromise = null; throw err })
+  }
+  return chambreSvgPromise
+}
+
 const LOADING_TEXTS = [
     "Patientez un instant, je prépare la visite...",
     "Chargement des vidéos, images et autres contenus multimédias...",
@@ -244,7 +266,6 @@ export default function Home() {
   const [svgLoaded,       setSvgLoaded]       = useState(false)
   const [showHint,        setShowHint]        = useState(false)
   const [hoveredId,       setHoveredId]       = useState(null)
-  const [tooltipPos,      setTooltipPos]      = useState({ x: 0, y: 0 })
   const [vp,              setVp]              = useState({ vW: 0, vH: 0 })
   const [rightPanelOpen,  setRightPanelOpen]  = useState(false)
   const [showMurPanel,    setShowMurPanel]    = useState(false)
@@ -258,6 +279,12 @@ export default function Home() {
   const paysageVideoRef = useRef(null)
   const ordiVideoRef    = useRef(null)
   const [currentFile, setCurrentFile] = useState('')
+  const tooltipRef    = useRef(null)
+  const tooltipPos    = useRef({ x: 0, y: 0, isRight: false })
+  const animating     = useRef(false)
+  const wakePanRef    = useRef(() => {})
+  const hoverProbeRef = useRef(null)
+  const lastTransform = useRef('')
 
 
 
@@ -265,8 +292,16 @@ export default function Home() {
   const commit = useCallback(() => {
     if (!chambreWrapperRef.current) return
     const { scale, tx, ty } = cur.current
-    chambreWrapperRef.current.style.transform =
-      `translate(${tx - pan.current.x}px, ${ty - pan.current.y}px) scale(${scale})`
+    const transform = `translate(${tx - pan.current.x}px, ${ty - pan.current.y}px) scale(${scale})`
+    chambreWrapperRef.current.style.transform = transform
+    // La chambre a bougé sous la souris : une mise en page minuscule (élément
+    // invisible) fait recalculer le survol par le navigateur (infobulle, curseur),
+    // comme le faisaient auparavant les animations du SVG à chaque image.
+    if (transform !== lastTransform.current) {
+      lastTransform.current = transform
+      const probe = hoverProbeRef.current
+      if (probe) probe.style.width = probe.style.width === '1px' ? '0px' : '1px'
+    }
   }, [])
 
 
@@ -294,10 +329,10 @@ export default function Home() {
 
     const LAZY = [
       '/images/objets/abwheel.png',
-      '/images/objets/saxophone.png',
-      '/images/experience/boutique.png',
-      '/images/experience/champ.png',
-      '/images/experience/cnpe.png',
+      '/images/objets/saxophone.webp',
+      '/images/experience/boutique.webp',
+      '/images/experience/champ.webp',
+      '/images/experience/cnpe.webp',
       '/images/objets/abwheel.png',
       '/images/objets/abwheel.svg',
       '/images/objets/balle-tennis.svg',
@@ -306,24 +341,24 @@ export default function Home() {
       '/images/objets/basket.png',
       '/images/objets/cadre.svg',
       '/images/objets/classeurs.png',
-      '/images/objets/course.png',
-      '/images/objets/fenetre.png',
+      '/images/objets/course.webp',
+      '/images/objets/fenetre.webp',
       '/images/objets/football.svg',
       '/images/objets/gemini.svg',
       '/images/objets/graffiti.svg',
-      '/images/objets/journal.png',
+      '/images/objets/journal.webp',
       '/images/objets/livres.png',
-      '/images/objets/miroir.png',
+      '/images/objets/miroir.webp',
       '/images/objets/piano.png',
       '/images/objets/platine.png',
       '/images/objets/pong1.svg',
       '/images/objets/pong2.svg',
       '/images/objets/raquette-pingpong.png',
-      '/images/objets/raquette-tennis.png',
-      '/images/objets/recul.png',
-      '/images/objets/saxophone.png',
+      '/images/objets/raquette-tennis.webp',
+      '/images/objets/recul.webp',
+      '/images/objets/saxophone.webp',
       '/images/objets/saxophone.svg',
-      '/images/objets/siege.png',
+      '/images/objets/siege.webp',
       '/images/objets/telephone.svg',
       '/images/pdf/edf-affiche.pdf',
       '/images/pdf/edf-affiche.png',
@@ -336,7 +371,7 @@ export default function Home() {
       '/images/cv-icon.png',
       '/images/email-icon.png',
       '/images/telephone-mur.svg',
-      '/images/livre-mur.png',
+      '/images/livre-mur.webp',
       '/images/raquette-pingpong-mur.svg',
       '/images/raquette-tennis.svg',
       '/images/feuille-journal.svg',
@@ -350,6 +385,10 @@ export default function Home() {
 
     const loadOne = (src) => {
       return new Promise((resolve) => {
+        if (src === '/images/chambre.svg') {
+          loadChambreSvgText().then(resolve, resolve)
+          return
+        }
         if (src.endsWith('.webm') || src.endsWith('.mp4')) {
           const v = document.createElement('video')
           v.preload = 'metadata'
@@ -433,11 +472,11 @@ export default function Home() {
     pan.current = { x: 0, y: 0 }
     panTarget.current = { x: 0, y: 0 }
     commit()
+    wakePanRef.current()
   }, [vp, scene, svgLoaded])
 
   const fetchAndInjectChambreSvg = useCallback(() => {
-    return fetch('/images/chambre.svg')
-      .then(r => r.text())
+    return loadChambreSvgText()
       .then(text => {
         const parser = new DOMParser()
         const doc = parser.parseFromString(text, 'image/svg+xml')
@@ -462,12 +501,11 @@ export default function Home() {
             }
           })
 
-        injectSvgAnimations(svgEl)
-
         const attachSvg = () => {
           if (svgContRef.current) {
             svgContRef.current.innerHTML = ''
             svgContRef.current.appendChild(svgEl)
+            injectSvgAnimations(svgEl, svgContRef.current)
             setSvgLoaded(true)
           } else {
             requestAnimationFrame(attachSvg)
@@ -489,8 +527,11 @@ export default function Home() {
         inputMode.current = 'mouse'
         mouse.current = { x: e.clientX, y: e.clientY }
         const isRight = e.clientX > window.innerWidth - 150
-        setTooltipPos({ x: e.clientX, y: e.clientY, isRight })
-        
+        // L'infobulle est déplacée directement (sans re-rendu React à chaque mouvement)
+        tooltipPos.current = { x: e.clientX, y: e.clientY, isRight }
+        if (tooltipRef.current) Object.assign(tooltipRef.current.style, tooltipStyle(tooltipPos.current))
+        wakePanRef.current()
+
         if (cursorRef.current) {
           cursorRef.current.style.left = e.clientX + 'px'
           cursorRef.current.style.top  = e.clientY + 'px'
@@ -529,9 +570,15 @@ export default function Home() {
     }
   }, [])
 
+  // Boucle de panoramique : elle ne tourne que lorsqu'il y a quelque chose à
+  // faire (souris sur un bord, inertie, transition en cours) puis se met en
+  // veille. wakePanRef la relance (souris, animations, redimensionnement).
+  // Au repos, le navigateur n'a ainsi plus de travail à refaire à chaque image.
   useEffect(() => {
+    if (scene !== SCENE.CHAMBRE) return
+    let running = false
     const tick = () => {
-    if (scene === SCENE.CHAMBRE) {
+      let moved = false
       if (
         inputMode.current === 'mouse' &&
         !transitioning.current &&
@@ -549,39 +596,57 @@ export default function Home() {
         else if (nx > 1-EDGE) dx =  SPEED * ((nx - (1-EDGE)) / EDGE)
         if      (ny < EDGE)   dy = -SPEED * (1 - ny / EDGE)
         else if (ny > 1-EDGE) dy =  SPEED * ((ny - (1-EDGE)) / EDGE)
-        panTarget.current.x = Math.max(b.minX, Math.min(b.maxX, panTarget.current.x + dx))
-        panTarget.current.y = Math.max(b.minY, Math.min(b.maxY, panTarget.current.y + dy))
+        const nextX = Math.max(b.minX, Math.min(b.maxX, panTarget.current.x + dx))
+        const nextY = Math.max(b.minY, Math.min(b.maxY, panTarget.current.y + dy))
+        moved = nextX !== panTarget.current.x || nextY !== panTarget.current.y
+        panTarget.current.x = nextX
+        panTarget.current.y = nextY
       }
       pan.current.x += (panTarget.current.x - pan.current.x) * LERP
       pan.current.y += (panTarget.current.y - pan.current.y) * LERP
       commit()
+      const settling =
+        Math.abs(panTarget.current.x - pan.current.x) > 0.01 ||
+        Math.abs(panTarget.current.y - pan.current.y) > 0.01
+      if (moved || settling || transitioning.current || animating.current) {
+        rafRef.current = requestAnimationFrame(tick)
+      } else {
+        running = false
+      }
     }
-    rafRef.current = requestAnimationFrame(tick)
-  }
-    rafRef.current = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafRef.current)
+    wakePanRef.current = () => {
+      if (running) return
+      running = true
+      rafRef.current = requestAnimationFrame(tick)
+    }
+    wakePanRef.current()
+    return () => {
+      cancelAnimationFrame(rafRef.current)
+      running = false
+      wakePanRef.current = () => {}
+    }
   }, [scene])
 
   useEffect(() => {
-    const svgEl = svgContRef.current?.querySelector('svg')
+    const svgRoot = svgContRef.current
     const paysage = paysageVideoRef.current
     const ordi    = ordiVideoRef.current
 
     if (scene === SCENE.ORDI) {
-      pauseSvgAnimations(svgEl, ['plante-suspendue', 'feuillage', 'telephone'])
+      pauseSvgAnimations(svgRoot, ['plante-suspendue', 'feuillage', 'telephone'])
       if (paysage) paysage.pause()
       if (ordi)    ordi.pause()
     } else if (rightPanelOpen) {
-      pauseSvgAnimations(svgEl, ['plante-suspendue', 'feuillage', 'telephone'])
+      pauseSvgAnimations(svgRoot, ['plante-suspendue', 'feuillage', 'telephone'])
       if (paysage) paysage.play()
       if (ordi)    ordi.pause()
     } else if (activeElementId) {
-      pauseSvgAnimations(svgEl, ['plante-suspendue'])
+      pauseSvgAnimations(svgRoot, ['plante-suspendue'])
       if (paysage) paysage.pause()
       if (ordi)    ordi.play()
-      resumeSvgAnimations(svgEl, ['feuillage', 'telephone'])
+      resumeSvgAnimations(svgRoot, ['feuillage', 'telephone'])
     } else {
-      resumeSvgAnimations(svgEl, ['plante-suspendue', 'feuillage', 'telephone'])
+      resumeSvgAnimations(svgRoot, ['plante-suspendue', 'feuillage', 'telephone'])
       if (paysage) paysage.play()
       if (ordi)    ordi.play()
     }
@@ -632,9 +697,13 @@ export default function Home() {
         cur.current = { ...to }
         pan.current = { x: 0, y: 0 }
         panTarget.current = { x: 0, y: 0 }
+        animating.current = false
         onDone?.()
       }
     }
+    // la boucle de panoramique applique la transformation à chaque image
+    animating.current = true
+    wakePanRef.current()
     animRafRef.current = requestAnimationFrame(frame)
   }, [])
 
@@ -659,9 +728,12 @@ export default function Home() {
         cur.current = { ...to }
         pan.current = { x: 0, y: 0 }
         panTarget.current = { x: 0, y: 0 }
+        animating.current = false
         onDone?.()
       }
     }
+    animating.current = true
+    wakePanRef.current()
     animRafRef.current = requestAnimationFrame(frame)
   }, [])
 
@@ -1014,13 +1086,10 @@ export default function Home() {
 
       <div ref={cursorRef} className={styles.cursor} />
       <div ref={ringRef}   className={styles.ring}   />
+      <div ref={hoverProbeRef} aria-hidden="true" style={{ position: 'fixed', left: 0, top: 0, width: 0, height: 0, visibility: 'hidden', pointerEvents: 'none' }} />
 
         {hoveredId && (
-          <div className={styles.tooltip} style={{ 
-            left: tooltipPos.isRight ? tooltipPos.x - 15 : tooltipPos.x + 32, 
-            top: tooltipPos.y - 10,
-            transform: tooltipPos.isRight ? 'translateX(-100%)' : 'none'
-          }}>
+          <div ref={tooltipRef} className={styles.tooltip} style={tooltipStyle(tooltipPos.current)}>
             {hoveredId}
           </div>
         )}
