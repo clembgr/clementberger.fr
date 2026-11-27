@@ -3,6 +3,7 @@ import Head from 'next/head'
 import styles from '../styles/Home.module.css' 
 import MurDroite from '../components/MurDroite'
 import MurGauche from '../components/MurGauche'
+import AvisVersion from '../components/AvisVersion'
 import { injectSvgAnimations, pauseSvgAnimations, resumeSvgAnimations } from '../lib/svgAnimations'
 
 // ─── SCÈNES ───────────────────────────────────────────────────────────────────
@@ -1060,10 +1061,13 @@ export default function Home() {
 
   if (isUnsupported) {
     return (
-      <div className={styles.unsupportedScreen}>
-        <p>Désolé, mon portfolio n'est pas optimisé pour les téléphones ou les écrans verticaux.<br /><strong>Veuillez utiliser un ordinateur ou tourner votre tablette en mode paysage.</strong></p>
-        <p>Vous pouvez consulter mon cv sur <a href="https://cv.clementberger.fr" target="_blank" rel="noopener noreferrer">cv.clementberger.fr</a></p>
-      </div>
+      <>
+        <div className={styles.unsupportedScreen}>
+          <p>Désolé, mon portfolio n'est pas optimisé pour les téléphones ou les écrans verticaux.<br /><strong>Veuillez utiliser un ordinateur ou tourner votre tablette en mode paysage.</strong></p>
+          <p>Vous pouvez consulter mon cv sur <a href="https://cv.clementberger.fr" target="_blank" rel="noopener noreferrer">cv.clementberger.fr</a></p>
+        </div>
+        <AvisVersion />
+      </>
     )
   }
 
@@ -1672,6 +1676,8 @@ export default function Home() {
           {isChambre && showHint && <p className={styles.hint} style={{ zIndex: 5 }}>cliquer pour revenir</p>}
 
         </div>
+
+        <AvisVersion />
     </>
   )
 }
